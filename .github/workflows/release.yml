@@ -1,0 +1,50 @@
+# 每次 push 打包；zip + crx 上传为 artifact，并发布到 Release：
+# 推 v* tag → 该 tag 的正式 Release；默认分支 → 覆盖更新滚动 Release「latest」。
+# 签名私钥来自仓库 secret CRX_PRIVATE_KEY（base64 后的 PEM）。
+name: Release
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - run: mkdir -p secrets && printf '%s' "$CRX_PRIVATE_KEY" | base64 -d > secrets/private.key
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+
+      - run: npm run pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aside-${{ github.ref_name }}-${{ github.sha }}
+          path: |
+            release/*.zip
+            release/*.crx
+
+      - uses: softprops/action-gh-release@v2
+        if: github.ref_type == 'tag' || github.ref_name == github.event.repository.default_branch
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          prerelease: ${{ github.ref_type != 'tag' }}
+          files: |
+            release/*.zip
+            release/*.crx

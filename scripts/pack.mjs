@@ -1,7 +1,7 @@
 // Packs ./dist into release/aside-<version>.zip and .crx.
 //
 // - The ZIP is what Chrome Web Store / Edge Add-ons accept for upload.
-// - The CRX (v3) is signed with .keys/aside.pem; the key is created on the
+// - The CRX (v3) is signed with secrets/private.key; the key is created on the
 //   first run and must be kept: it determines the extension's ID.
 import { createRequire } from 'node:module';
 import { createPublicKey } from 'node:crypto';
@@ -14,11 +14,22 @@ const crx3 = require('crx3');
 const ROOT = process.cwd();
 const DIST = join(ROOT, 'dist');
 const OUT = join(ROOT, 'release');
-const KEY = join(ROOT, '.keys', 'aside.pem');
+const KEY = join(ROOT, 'secrets', 'private.key');
 
 const manifestPath = join(DIST, 'manifest.json');
 if (!existsSync(manifestPath)) {
   console.error('没有 dist/manifest.json，先运行: npm run build');
+  process.exit(1);
+}
+
+// crx3 generates a key when the file is missing, which silently changes the
+// extension ID and orphans everyone's stored data. That is fine the first time
+// you pack locally, but on CI it means the secret never made it into the job.
+if (process.env.CI && !existsSync(KEY)) {
+  console.error(
+    '没有 secrets/private.key。CI 上不该自动生成新 Key（新 Key 等于新扩展 ID），' +
+      '检查仓库 secret CRX_PRIVATE_KEY 是否已注入。',
+  );
   process.exit(1);
 }
 
@@ -27,7 +38,7 @@ const version = manifest.version ?? '0.0.0';
 const base = `aside-${version}`;
 
 mkdirSync(OUT, { recursive: true });
-mkdirSync(join(ROOT, '.keys'), { recursive: true });
+mkdirSync(join(ROOT, 'secrets'), { recursive: true });
 
 const wantXml = process.argv.includes('--xml');
 const crxUrl = process.env.CRX_URL;
@@ -70,7 +81,7 @@ try {
     );
   }
 
-  console.log('\n提示：.keys/aside.pem 决定扩展 ID，别删也别提交；换 Key 等于换 ID，本地数据读不到。');
+  console.log('\n提示：secrets/private.key 决定扩展 ID，别删也别提交；换 Key 等于换 ID，本地数据读不到。');
 } catch (error) {
   console.error('打包失败：', error instanceof Error ? error.message : error);
   process.exit(1);

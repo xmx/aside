@@ -58,8 +58,8 @@ npm run pack        # build + 生成 release/aside-<version>.{zip,crx}
 - **`release/aside-<version>.zip`**：上传 Chrome Web Store / Edge 加载项用的就是这个格式，
   根目录直接是 `manifest.json`（没有外层目录）
 - **`release/aside-<version>.crx`**：CRX3 签名包，适合自托管/企业策略分发
-- 首次运行会生成 `.keys/aside.pem` 并打印扩展 ID（`lhkf…`）
-- `.keys/`、`release/` 已加入 `.gitignore`
+- 首次运行会生成 `secrets/private.key` 并打印扩展 ID（`lhkf…`）
+- `secrets/`、`release/` 已加入 `.gitignore`
 - `public/manifest.json` 里已经写死了 `"key"`（公钥），所以**「加载已解压」与 crx 用的是同一个 ID**
   `lhkfjnhhkienbiipdjkhegoliaohpgle`，两边共用同一份 `chrome.storage`
 
@@ -76,10 +76,34 @@ npm run pack        # build + 生成 release/aside-<version>.{zip,crx}
 
 想固定扩展 ID（让「加载已解压」和 crx 安装共用同一份 `chrome.storage`），把 `npm run pack`
 打印出来的 `"key": "…"` 加到 `public/manifest.json` 顶层再 build —— 本仓库已经这么做了。
-换机器/换人接手时，只要 `.keys/aside.pem` 还在，ID 就还是这一个；丢了 key 就等于换了 ID。
+换机器/换人接手时，只要 `secrets/private.key` 还在，ID 就还是这一个；丢了 key 就等于换了 ID。
 
 不想用脚本也可以：`chrome://extensions` → 开发者模式 →「打包扩展程序」选 `dist`，
 或命令行 `chrome --pack-extension=dist`（会生成 `dist.crx` + `dist.pem`）。
+
+### 自动化发布（GitHub Actions）
+
+`.github/workflows/release.yml` 在**每次 push** 时跑一遍 `npm ci && npm run pack`：
+
+| 触发 | 产物去向 |
+| --- | --- |
+| 任意分支 push | Actions artifact `aside-<ref>-<sha>`（zip + crx） |
+| 默认分支 push | 覆盖更新滚动 Release **`latest`**（prerelease） |
+| 推 `v*` tag | 创建正式 Release，附 zip + crx |
+
+私钥**不进仓库**，放在仓库的 Actions secret 里：
+
+1. 本地把 key 转成一行 base64：
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("secrets/private.key")) | Set-Clipboard`
+2. 仓库 → Settings → Secrets and variables → Actions → New repository secret
+3. Name `CRX_PRIVATE_KEY`，Value 粘贴上一步的结果
+
+workflow 会把它解码回 `secrets/private.key` 再打包。`scripts/pack.mjs` 在 `CI` 环境下
+如果发现 key 缺失会直接报错退出 —— 否则 crx3 会静默生成新 key，悄悄换掉扩展 ID。
+Release 由 [`softprops/action-gh-release`](https://github.com/softprops/action-gh-release) 上传，
+用内置 `GITHUB_TOKEN`（`permissions: contents: write`），不需要额外配置 token。
+
+发版流程：改 `public/manifest.json` 的 `version` → 提交 → `git tag v0.1.1 && git push --tags`。
 
 ---
 
@@ -171,6 +195,10 @@ scripts/
   pack.mjs                 打 zip / crx（crx3），生成扩展 ID
   preview.mjs              预览服务器
   gen-icons.mjs            纯 Node 生成 PNG 图标
+secrets/
+  private.key              crx 签名私钥（不进仓库；CI 从 CRX_PRIVATE_KEY secret 还原）
+.github/workflows/
+  release.yml              push 即打包，上传 artifact / Release
 ```
 
 ---

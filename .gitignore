@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+secrets
+
+# npm run pack 的产物（CI 上由 Actions 上传）
+release
+
+# JetBrains
+.idea/
