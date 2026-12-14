@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aside · 预览</title>
+    <link rel="stylesheet" href="app.css" />
+    <style>
+      body {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #0a0a0b;
+      }
+      .frame {
+        width: 400px;
+        height: 720px;
+        overflow: hidden;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+      }
+      .frame > div,
+      #root {
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div id="root"></div>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

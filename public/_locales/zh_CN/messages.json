@@ -1,0 +1,14 @@
+{
+  "extDescription": {
+    "message": "在独立窗口里陪伴浏览的 AI 助手：读取当前页面、操作标签页与页面元素，也能调用外部 MCP 工具。",
+    "description": "扩展描述（浏览器扩展页与商店）"
+  },
+  "actionTitle": {
+    "message": "打开 Aside",
+    "description": "工具栏按钮提示"
+  },
+  "commandToggle": {
+    "message": "打开 Aside 窗口",
+    "description": "快捷键说明"
+  }
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aside sandbox</title>
+  </head>
+  <body>
+    <!--
+      Manifest sandbox page: runs in an opaque origin with the relaxed `sandbox`
+      CSP from manifest.json, which is the only way to execute the inline
+      scripts of a generated page. It has no access to chrome.* APIs, and the
+      viewer page talks to it over postMessage only.
+    -->
+    <script>
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (!data || data.type !== 'aside-html' || typeof data.html !== 'string') return;
+        document.open();
+        document.write(data.html);
+        document.close();
+        // The generated page is now this document; report back so the viewer
+        // knows rendering succeeded (and can show the page's own title).
+        window.parent.postMessage({ type: 'aside-rendered', title: document.title }, '*');
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,113 @@
+/* Design tokens — a Linear-ish system: flat surfaces, hairline borders,
+   one accent, tight radii, small type. The accent is a single CSS variable so
+   the whole surface can be re-skinned at runtime. */
+:root {
+  --font-sans: "Inter", "Inter var", -apple-system, "Segoe UI Variable Text", "Segoe UI", system-ui,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 15px;
+  --text-xl: 18px;
+  --leading: 1.6;
+  /* Shared by the app header and anything anchored underneath it. */
+  --header-h: 46px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-xs: 5px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 999px;
+
+  --duration-fast: 90ms;
+  --duration: 160ms;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  --accent: #5e6ad2;
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --accent-contrast: #ffffff;
+
+  /* Frosted surfaces: set from settings at runtime, 100% / 0px = off. */
+  --glass-alpha: 100%;
+  --glass-blur: 0px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Base colours are kept separate so the frosted-glass layer can re-express
+     them at a lower alpha without a self-referencing custom property. */
+  --bg-base: #08090a;
+  --bg-elevated-base: #0c0d0f;
+  --bg-surface-base: #131416;
+  --bg-surface-2-base: #17181b;
+
+  --bg: var(--bg-base);
+  --bg-elevated: var(--bg-elevated-base);
+  --bg-surface: var(--bg-surface-base);
+  --bg-surface-2: var(--bg-surface-2-base);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.08);
+
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text: #f7f8f8;
+  --text-secondary: #8a8f98;
+  --text-tertiary: #5d6167;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 14px 34px -14px rgba(0, 0, 0, 0.85);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --scrim: rgba(8, 9, 10, 0.84);
+
+  /* Light spots behind the frosted surfaces, so lowering the opacity shows
+     something instead of a flat grey. Only painted when glass is on. */
+  --glow-accent: color-mix(in oklab, var(--accent) 44%, transparent);
+  --glow-sky: color-mix(in oklab, #38bdf8 26%, transparent);
+  --glow-violet: color-mix(in oklab, #8b5cf6 30%, transparent);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-base: #fbfbfb;
+  --bg-elevated-base: #ffffff;
+  --bg-surface-base: #f3f3f4;
+  --bg-surface-2-base: #ebebec;
+
+  --bg: var(--bg-base);
+  --bg-elevated: var(--bg-elevated-base);
+  --bg-surface: var(--bg-surface-base);
+  --bg-surface-2: var(--bg-surface-2-base);
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-active: rgba(0, 0, 0, 0.07);
+
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.18);
+
+  --text: #23252a;
+  --text-secondary: #6b7076;
+  --text-tertiary: #9aa0a6;
+
+  --shadow-sm: 0 1px 2px rgba(16, 17, 20, 0.06);
+  --shadow-md: 0 16px 34px -18px rgba(16, 17, 20, 0.22);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --scrim: rgba(251, 251, 251, 0.86);
+
+  --glow-accent: color-mix(in oklab, var(--accent) 24%, transparent);
+  --glow-sky: color-mix(in oklab, #38bdf8 18%, transparent);
+  --glow-violet: color-mix(in oklab, #8b5cf6 18%, transparent);
+}

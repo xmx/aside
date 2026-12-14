@@ -1,0 +1,14 @@
+{
+  "extDescription": {
+    "message": "An agent in its own window that reads the page you are on, works with tabs and page elements, and can call external MCP tools.",
+    "description": "Extension description shown in the browser and the store."
+  },
+  "actionTitle": {
+    "message": "Open Aside",
+    "description": "Toolbar button tooltip."
+  },
+  "commandToggle": {
+    "message": "Open the Aside window",
+    "description": "Keyboard shortcut description in chrome://extensions/shortcuts."
+  }
+}

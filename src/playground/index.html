@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aside 页面</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfbfc;
+        --bar: #ffffff;
+        --border: rgba(16, 17, 20, 0.1);
+        --text: #16171b;
+        --muted: #6b6f76;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0c0f;
+          --bar: #111216;
+          --border: rgba(255, 255, 255, 0.1);
+          --text: #f4f5f7;
+          --muted: #8b8f97;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .bar {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 10px;
+        height: 36px;
+        padding: 0 8px 0 12px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bar);
+      }
+
+      .name {
+        overflow: hidden;
+        font-size: 12px;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .meta {
+        flex: 1;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .action {
+        flex: none;
+        height: 22px;
+        padding: 0 8px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .action:hover {
+        background: color-mix(in oklab, var(--text) 8%, transparent);
+      }
+
+      iframe {
+        flex: 1 1 auto;
+        width: 100%;
+        border: 0;
+        background: #fff;
+      }
+
+      .empty {
+        display: none;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <span class="name" id="name">Aside 页面</span>
+      <span class="meta" id="meta"></span>
+      <button class="action" id="reload" type="button">重新加载</button>
+    </div>
+    <iframe
+      id="frame"
+      sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"
+      referrerpolicy="no-referrer"
+    ></iframe>
+    <div class="empty" id="empty">找不到这个页面，可能已经被删除了。</div>
+    <script src="index.js" type="module"></script>
+  </body>
+</html>

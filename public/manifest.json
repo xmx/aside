@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Aside",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "description": "__MSG_extDescription__",
+  "minimum_chrome_version": "116",
+  "key": "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAw6Y0pAs/vlGESVA9v1To5SaS69jzWbrydyJxpV36Ary5rWkYYoCaBo2JxLPACpeaEaFoiDoMkaH7E4gPzCbnPHGV51vpyvbzjwbmmxBdDLp5yBAZTr1MHxKQCx8OJZ5Rc6R7/hwKSyXYWJeK89yxkE7GqZVRCBU53pFcjZpTt9d15KRLwYznkqVbQHgUeUGf4N8Zqk21hCQdb+Ui7P5YiAFFRB7cEX8E6rjkToj0FB/YoC/a1yj95GvlYfR9JgAS6/Y7Kw9UpyG93pr7tS/77lCbhu7qNm03Dz6rAGBxG6QXXtNwhpNwyist2JuNqjaO8w3aE4NduarSGmmU3C+c83jFFIIyqILz2iTwKD1e/VN9q6RaTdON+3IigmBk/1zYdG8ruy6Ot5GrYGfC27FVf6F+iCWSVm6+wYy0rVIHRp/+DxCaRFoYbznf1nEQlV75dtgm2gGpbYii1fJqAlW3e1PZqic85/0fNJhUnWdWvZzSm/t2FY0bM5mEs+w4CsQqKotOPvZIijxyakGMPvDd+hhdBVDthvZSjPmCSCWvkttVrFyc8gN1O8/NWBVFgbL9unibIDmj5pjpGzJCG1mpI6fAWmy/95ZZcvJ7CSiPMI1j/asKGtFxQI57djqHJkvrKJwVWNsP5kY0ZB6lZ+ei8sm7AZDjVrirFf6KZ5w0vhcCAwEAAQ==",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "unlimitedStorage", "favicon", "contextMenus", "scripting", "activeTab", "tabs", "downloads"],
+  "host_permissions": ["<all_urls>"],
+  "sandbox": {
+    "pages": ["sandbox.html"]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'",
+    "sandbox": "sandbox allow-scripts allow-forms allow-modals allow-popups allow-downloads; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; style-src 'self' 'unsafe-inline' https:; img-src * data: blob:; font-src * data:; connect-src *;"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "__MSG_commandToggle__"
+    }
+  }
+}
